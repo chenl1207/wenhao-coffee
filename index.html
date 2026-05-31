@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#2c1810">
+<title>问号咖啡 · 桌位管理 v3</title>
+<link rel="manifest" href="manifest.json">
+<style>
+:root{--bg:#f5f0eb;--card:#fff;--primary:#2c1810;--accent:#c0392b;--gold:#b8860b;--green:#27ae60;--blue:#2980b9;--gray:#95a5a6;--border:#e0d5c7;--shadow:0 2px 12px rgba(0,0,0,.08);--radius:12px}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--primary);min-height:100vh;overflow-x:hidden;-webkit-tap-highlight-color:transparent}
+.header{position:sticky;top:0;z-index:100;background:var(--primary);color:#fff;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 2px 8px rgba(0,0,0,.2);gap:8px}
+.header h1{font-size:18px;font-weight:700;letter-spacing:1px;white-space:nowrap}
+.header .subtitle{font-size:10px;opacity:.7}
+.back-btn{background:none;border:none;color:#fff;font-size:22px;padding:4px 8px;cursor:pointer;border-radius:6px;display:flex;align-items:center;gap:2px;flex-shrink:0}
+.back-btn:active{background:rgba(255,255,255,.15)}
+.header-actions{display:flex;gap:8px;flex-shrink:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:8px 14px;border-radius:8px;font-size:14px;font-weight:600;border:none;cursor:pointer;transition:.15s;white-space:nowrap;min-width:40px}
+.btn:active{transform:scale(.96)}
+.btn-sm{padding:5px 10px;font-size:12px;border-radius:6px}
+.btn-xs{padding:3px 8px;font-size:11px;border-radius:4px}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-outline{background:transparent;border:2px solid var(--border);color:var(--primary)}
+.btn-danger{background:#e74c3c;color:#fff}
+.btn-success{background:var(--green);color:#fff}
+.btn-gray{background:var(--gray);color:#fff}
+.btn-light{background:rgba(255,255,255,.2);color:#fff;border:1px solid rgba(255,255,255,.3)}
+.btn-blue{background:var(--blue);color:#fff}
+.tabs{display:flex;gap:0;background:var(--card);border-bottom:2px solid var(--border);position:sticky;top:60px;z-index:99}
+.tab{flex:1;padding:10px 6px;text-align:center;font-size:13px;font-weight:600;color:var(--gray);border:none;background:none;cursor:pointer;border-bottom:3px solid transparent;transition:.15s}
+.tab.active{color:var(--accent);border-bottom-color:var(--accent)}
+.content{padding:12px;padding-bottom:100px}
+.table-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.table-card{background:var(--card);border-radius:var(--radius);padding:12px 6px;text-align:center;box-shadow:var(--shadow);cursor:pointer;transition:.15s;border:2px solid transparent;position:relative}
+.table-card:active{transform:scale(.96)}
+.table-card.empty{border-color:#e0e0e0}
+.table-card.occupied{border-color:var(--accent);background:#fff5f5}
+.table-num{font-size:24px;font-weight:800;color:var(--primary)}
+.table-card.occupied .table-num{color:var(--accent)}
+.table-status{font-size:10px;margin-top:2px;font-weight:600}
+.table-card.occupied .table-status{color:var(--accent)}
+.table-card.empty .table-status{color:var(--gray)}
+.table-total{font-size:12px;font-weight:700;color:var(--gold);margin-top:1px}
+.table-badge{position:absolute;top:4px;right:4px;background:var(--accent);color:#fff;font-size:9px;font-weight:700;padding:1px 5px;border-radius:8px}
+.section-title{font-size:15px;font-weight:700;margin:16px 0 10px;display:flex;align-items:center;gap:6px;color:var(--primary)}
+.cat-tabs{display:flex;gap:6px;overflow-x:auto;padding:4px 0;scrollbar-width:none}
+.cat-tabs::-webkit-scrollbar{display:none}
+.cat-tab{padding:8px 14px;border-radius:20px;font-size:13px;font-weight:600;white-space:nowrap;border:2px solid var(--border);background:var(--card);color:var(--primary);cursor:pointer;flex-shrink:0}
+.cat-tab.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+.menu-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.menu-item{background:var(--card);border-radius:var(--radius);padding:12px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;box-shadow:var(--shadow);border:1px solid var(--border);transition:.1s;user-select:none}
+.menu-item:active{background:#f0ece6}
+.menu-item .item-name{font-size:13px;font-weight:600;line-height:1.3}
+.menu-item .item-price{font-size:16px;font-weight:700;color:var(--accent);white-space:nowrap;margin-left:6px}
+.order-list{list-style:none}
+.order-item{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;background:var(--card);border-radius:8px;margin-bottom:6px;box-shadow:0 1px 4px rgba(0,0,0,.04)}
+.order-info{flex:1;min-width:0}
+.order-name{font-size:13px;font-weight:600}
+.order-meta{font-size:10px;color:var(--gray)}
+.order-price{font-size:14px;font-weight:700;color:var(--accent);margin:0 8px;white-space:nowrap}
+.order-qty{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.qty-btn{width:26px;height:26px;border-radius:50%;border:2px solid var(--border);background:var(--card);font-size:16px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;line-height:1}
+.qty-val{font-size:14px;font-weight:700;min-width:18px;text-align:center}
+.total-bar{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:2px solid var(--border);padding:10px 14px;display:flex;align-items:center;justify-content:space-between;z-index:200;box-shadow:0 -2px 12px rgba(0,0,0,.1)}
+.total-info{font-size:12px;flex:1}
+.total-price{font-size:22px;font-weight:800;color:var(--accent)}
+.total-bar-actions{display:flex;gap:8px;flex-shrink:0}
+.history-card{background:var(--card);border-radius:var(--radius);padding:14px;margin-bottom:10px;box-shadow:var(--shadow);border-left:4px solid var(--green)}
+.history-card .h-time{font-size:12px;color:var(--gray)}
+.history-card .h-table{font-size:15px;font-weight:700;margin:4px 0}
+.history-card .h-items{font-size:13px;color:#555;line-height:1.6}
+.history-card .h-total{font-size:16px;font-weight:700;color:var(--gold);text-align:right}
+.stat-card{background:var(--card);border-radius:var(--radius);padding:16px;margin-bottom:12px;box-shadow:var(--shadow)}
+.stat-card h3{font-size:14px;margin-bottom:8px;color:var(--primary)}
+.stat-row{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--border);font-size:13px}
+.stat-row:last-child{border-bottom:none}
+.stat-big{font-size:28px;font-weight:800;color:var(--accent)}
+.stat-label{font-size:11px;color:var(--gray);margin-bottom:4px}
+.manage-item{display:flex;align-items:center;justify-content:space-between;padding:12px;background:var(--card);border-radius:8px;margin-bottom:6px;border:1px solid var(--border)}
+.manage-item .mi-info{flex:1}
+.manage-item .mi-name{font-size:14px;font-weight:600}
+.manage-item .mi-meta{font-size:11px;color:var(--gray)}
+.manage-item .mi-actions{display:flex;gap:4px}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:300;display:flex;align-items:flex-end;justify-content:center;animation:fadeIn .2s}
+.modal-overlay.center{align-items:center}
+.modal{background:var(--card);border-radius:20px 20px 0 0;width:100%;max-height:85vh;overflow-y:auto;padding:20px 16px 30px;animation:slideUp .25s}
+.modal.center-modal{border-radius:var(--radius);max-width:90vw;margin:auto}
+.modal h2{font-size:18px;margin-bottom:16px;display:flex;align-items:center;gap:8px}
+.form-group{margin-bottom:14px}
+.form-group label{display:block;font-size:13px;font-weight:600;margin-bottom:4px}
+.form-input{width:100%;padding:10px 12px;border:2px solid var(--border);border-radius:8px;font-size:14px;font-family:inherit}
+.form-input:focus{outline:none;border-color:var(--blue)}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.toast{position:fixed;top:20px;left:50%;transform:translateX(-50%);background:var(--primary);color:#fff;padding:10px 24px;border-radius:20px;font-size:14px;font-weight:600;z-index:500;animation:fadeIn .2s;box-shadow:0 4px 16px rgba(0,0,0,.2)}
+.empty-state{text-align:center;padding:40px 20px;color:var(--gray)}
+.empty-state .icon{font-size:48px;margin-bottom:10px}
+.receipt{background:#fff;padding:20px;border-radius:8px;font-family:monospace;line-height:1.8;box-shadow:var(--shadow);margin-top:12px}
+.receipt .r-title{text-align:center;font-size:16px;font-weight:700;margin-bottom:8px}
+.receipt .r-divider{border:none;border-top:1px dashed #999;margin:8px 0}
+.receipt .r-item{display:flex;justify-content:space-between}
+.receipt .r-total{display:flex;justify-content:space-between;font-weight:700;font-size:16px;margin-top:4px}
+.receipt .r-qr{text-align:center;margin-top:10px;font-size:11px;color:#999}
+.switch-table-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.switch-table-item{padding:12px 8px;border:2px solid var(--border);border-radius:10px;text-align:center;cursor:pointer;font-weight:600}
+.switch-table-item.active{border-color:var(--accent);background:#fff5f5}
+.note-input{width:100%;padding:10px;border:2px solid var(--border);border-radius:8px;font-size:14px;margin-top:8px;resize:none;font-family:inherit}
+.inline-back{padding:8px 12px;margin-bottom:6px;background:var(--card);border-radius:8px;display:flex;align-items:center;gap:4px;font-size:13px;font-weight:600;color:var(--blue);cursor:pointer;border:1px solid var(--border)}
+.month-picker{display:flex;align-items:center;gap:10px;justify-content:center;margin-bottom:12px}
+.month-picker button{background:var(--card);border:2px solid var(--border);border-radius:8px;padding:6px 12px;font-size:16px;cursor:pointer;font-weight:700}.month-picker span{font-size:15px;font-weight:700}
+</style>
+</head>
+<body>
+
+<div class="header" id="headerBar">
+  <button class="back-btn" id="backBtn" style="display:none" onclick="goBack()">←</button>
+  <div style="flex:1;min-width:0">
+    <div style="display:flex;align-items:center;gap:8px"><h1 id="headerTitle">☕ 问号咖啡</h1></div>
+    <div class="subtitle" id="headerSub">桌位管理 · 实时记账</div>
+  </div>
+  <div class="header-actions" id="headerActions">
+    <button class="btn btn-sm btn-light" onclick="showExport()">💾</button>
+  </div>
+</div>
+
+<div class="tabs" id="tabs">
+  <button class="tab active" id="tabTables" onclick="switchMainTab('tables')">📋 桌位</button>
+  <button class="tab" id="tabHistory" onclick="switchMainTab('history')">📖 流水</button>
+  <button class="tab" id="tabManage" onclick="switchMainTab('manage')">⚙️ 管理</button>
+</div>
+
+<div class="content" id="content"></div>
+
+<div class="total-bar" id="totalBar" style="display:none">
+  <div class="total-info">
+    <div id="totalBarTable" style="font-weight:700"></div>
+    <div id="totalBarItems" style="font-size:10px;color:var(--gray)"></div>
+  </div>
+  <div style="text-align:right;margin-right:10px">
+    <div class="total-price" id="totalBarPrice">¥0</div>
+  </div>
+  <div class="total-bar-actions">
+    <button class="btn btn-outline btn-sm" onclick="switchTable()">🔄 换桌</button>
+    <button class="btn btn-success btn-sm" onclick="checkout()">💳 结账</button>
+  </div>
+</div>
+
+<script>
+// ============ 数据管理 ============
+const STORAGE_KEY = 'coffee_shop_data_v4';
+const DEFAULT_MENU = [
+  { id: 'm01', cat: '主推', name: '酸', price: 36 },
+  { id: 'm02', cat: '主推', name: '甜', price: 36 },
+  { id: 'm03', cat: '主推', name: '苦', price: 36 },
+  { id: 'm04', cat: '主推', name: '辣', price: 36 },
+  { id: 'c01', cat: '咖啡', name: '手冲', price: 38 },
+  { id: 'c02', cat: '咖啡', name: '虹吸壶', price: 38 },
+  { id: 'c03', cat: '咖啡', name: '冰砖奶咖', price: 36 },
+  { id: 'c04', cat: '咖啡', name: '奥利奥黑森林拿铁', price: 32 },
+  { id: 'c05', cat: '咖啡', name: '生椰拿铁', price: 32 },
+  { id: 'c06', cat: '咖啡', name: '拿铁（冷/热）', price: 28 },
+  { id: 'c07', cat: '咖啡', name: '冰茉莉冷萃', price: 28 },
+  { id: 'c08', cat: '咖啡', name: '话梅椰椰', price: 28 },
+  { id: 'c09', cat: '咖啡', name: '冰美式', price: 26 },
+  { id: 'c10', cat: '咖啡', name: '流沙冰美式', price: 26 },
+  { id: 't01', cat: '茶饮', name: '果蔬汁', price: 38 },
+  { id: 't02', cat: '茶饮', name: '芒果茉莉', price: 36 },
+  { id: 't03', cat: '茶饮', name: '芒果茉莉冰奶', price: 36 },
+  { id: 't04', cat: '茶饮', name: '话梅冰茉莉', price: 28 },
+  { id: 'k01', cat: '蛋糕', name: '漫画里的草莓蛋糕', price: 36 },
+  { id: 'k02', cat: '蛋糕', name: '爆汁蓝莓超浓厚黑巧蛋糕', price: 36 },
+  { id: 'k03', cat: '蛋糕', name: '伯爵红茶巴斯克芝士', price: 25 },
+  { id: 'k04', cat: '蛋糕', name: '宇治抹茶巴斯克芝士', price: 35 },
+  { id: 'k05', cat: '蛋糕', name: '日本正荣开心果巴斯克芝士', price: 35 },
+  { id: 'f01', cat: '轻食', name: '黑松露角薯', price: 26 },
+  { id: 'f02', cat: '轻食', name: '咖喱鸡肉土豆泥薄饼', price: 58 },
+  { id: 'f03', cat: '轻食', name: '黑松露培根薄底披萨', price: 58 }
+];
+const DEFAULT_CATS = { '主推':'酸·甜·苦·辣', '咖啡':'咖啡类', '茶饮':'特调茶饮', '蛋糕':'蛋糕类', '轻食':'轻食类' };
+const DEFAULT_TABLES = 12;
+
+function loadData(){
+  const raw = localStorage.getItem(STORAGE_KEY);
+  if (!raw) return createFresh();
+  const d = JSON.parse(raw);
+  // Migration: ensure all keys exist
+  if (!d.menuItems) d.menuItems = [...DEFAULT_MENU];
+  if (!d.menuCategories) d.menuCategories = {...DEFAULT_CATS};
+  if (!d.tables || Object.keys(d.tables).length === 0) initTables(d);
+  if (!d.revenue) d.revenue = [];
+  return d;
+}
+
+function createFresh(){
+  const d = { tables:{}, orders:[], history:[], revenue:[], menuItems:[...DEFAULT_MENU], menuCategories:{...DEFAULT_CATS} };
+  initTables(d);
+  saveData(d);
+  return d;
+}
+
+function saveData(data){ localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); }
+
+function initTables(data){
+  if (!data.tables || Object.keys(data.tables).length === 0) {
+    data.tables = {};
+    for (let i = 1; i <= DEFAULT_TABLES; i++) data.tables['桌' + i] = null;
+  }
+}
+
+let appData = loadData();
+let currentTable = null;
+let currentMainTab = 'tables';
+let currentCat = Object.keys(appData.menuCategories)[0] || '主推';
+let manageSection = 'stats';
+let statsMonth = new Date().getMonth(); // 0-11
+let statsYear = new Date().getFullYear();
+
+function getMenuItems(){ return appData.menuItems; }
+function getMenuCategories(){ return appData.menuCategories; }
+
+// ============ 订单操作 ============
+function getTableOrder(table){ return appData.orders.find(o => o.table === table && o.status === 'open'); }
+
+function getTableTotal(table){
+  const order = getTableOrder(table);
+  return order ? order.items.reduce((s, i) => s + i.price * i.qty, 0) : 0;
+}
+
+function getTableItemCount(table){
+  const order = getTableOrder(table);
+  return order ? order.items.reduce((s, i) => s + i.qty, 0) : 0;
+}
+
+// ============ 营收统计 ============
+function getDateKey(d){ return d.toISOString().slice(0,10); }
+
+function recordRevenue(order){
+  const dateKey = getDateKey(new Date());
+  let dayRec = appData.revenue.find(r => r.date === dateKey);
+  if (!dayRec) { dayRec = { date: dateKey, items: [], totalRevenue: 0, orderCount: 0 }; appData.revenue.push(dayRec); }
+  dayRec.totalRevenue += getTableTotal(order.table);
+  dayRec.orderCount += 1;
+  order.items.forEach(oi => {
+    const existing = dayRec.items.find(i => i.name === oi.name);
+    if (existing) { existing.qty += oi.qty; existing.revenue += oi.price * oi.qty; }
+    else { dayRec.items.push({ name: oi.name, qty: oi.qty, revenue: oi.price * oi.qty }); }
+  });
+  saveData(appData);
+}
+
+// ============ 顶栏 ============
+function updateHeader(){
+  const backBtn = document.getElementById('backBtn');
+  const title = document.getElementById('headerTitle');
+  const sub = document.getElementById('headerSub');
+  const actions = document.getElementById('headerActions');
+  if (currentTable && currentMainTab === 'tables') {
+    backBtn.style.display = 'flex';
+    title.textContent = '🪑 ' + currentTable;
+    const order = getTableOrder(currentTable);
+    sub.textContent = order ? new Date(order.time).toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'}) + ' 开台' : '';
+    actions.innerHTML = '<button class="btn btn-sm btn-light" onclick="showExport()">💾</button>';
+  } else {
+    backBtn.style.display = 'none';
+    title.textContent = '☕ 问号咖啡';
+    sub.textContent = currentMainTab === 'manage' ? '菜单 · 桌位 · 统计' : '桌位管理 · 实时记账';
+    actions.innerHTML = '<button class="btn btn-sm btn-light" onclick="showExport()">💾</button>';
+  }
+}
+
+function goBack(){ currentTable = null; currentMainTab = 'tables'; updateHeader(); updateTabs(); render(); }
+
+function switchMainTab(tab){
+  currentMainTab = tab;
+  if (tab !== 'tables') currentTable = null;
+  updateHeader(); updateTabs(); render();
+}
+
+function updateTabs(){
+  document.getElementById('tabTables').classList.toggle('active', currentMainTab === 'tables');
+  document.getElementById('tabHistory').classList.toggle('active', currentMainTab === 'history');
+  document.getElementById('tabManage').classList.toggle('active', currentMainTab === 'manage');
+}
+
+// ============ 渲染主内容 ============
+function render(){
+  const content = document.getElementById('content');
+  const totalBar = document.getElementById('totalBar');
+
+  if (currentMainTab === 'history') { content.innerHTML = renderHistory(); totalBar.style.display = 'none'; }
+  else if (currentMainTab === 'manage') { content.innerHTML = renderManage(); totalBar.style.display = 'none'; }
+  else if (!currentTable) { content.innerHTML = renderTableGrid(); totalBar.style.display = 'none'; }
+  else { content.innerHTML = renderOrderPanel(); totalBar.style.display = 'flex'; updateTotalBar(); }
+}
+
+// ============ 桌位网格 ============
+function renderTableGrid(){
+  const tables = Object.keys(appData.tables);
+  let html = '<div class="section-title">🪑 桌位概览</div>';
+  html += '<div class="table-grid">';
+  tables.forEach(t => {
+    const isOccupied = !!getTableOrder(t);
+    const total = getTableTotal(t);
+    const count = getTableItemCount(t);
+    const cls = isOccupied ? 'occupied' : 'empty';
+    html += `<div class="table-card ${cls}" onclick="openTable('${t}')">
+      <div class="table-num">${t.replace('桌','')}</div>
+      <div class="table-status">${isOccupied ? '有人' : '空闲'}</div>
+      ${isOccupied ? `<div class="table-total">¥${total}</div>` : ''}
+      ${isOccupied ? `<div class="table-badge">${count}件</div>` : ''}
+    </div>`;
+  });
+  html += '</div>';
+  html += '<div class="section-title" style="margin-top:20px">⚡ 快捷操作</div>';
+  html += '<div style="display:flex;gap:8px;flex-wrap:wrap">';
+  html += '<button class="btn btn-primary" onclick="quickOpen()">➕ 快速开台</button>';
+  html += '<button class="btn btn-outline" onclick="addTableDialog()">🪑 增加桌位</button>';
+  html += '<button class="btn btn-outline" onclick="showExport()">💾 数据管理</button>';
+  html += '</div>';
+  return html;
+}
+
+// ============ 点单面板 ============
+function renderOrderPanel(){
+  const order = getTableOrder(currentTable);
+  const items = order ? order.items : [];
+  const menuItems = getMenuItems();
+  const catItems = menuItems.filter(m => m.cat === currentCat);
+
+  let html = '';
+  html += `<div class="inline-back" onclick="goBack()">← 返回桌位列表</div>`;
+  html += `<div class="section-title" style="margin-top:4px;display:flex;align-items:center;justify-content:space-between">
+    <span>🪑 ${currentTable} 点单中</span>
+    <span style="font-size:11px;color:var(--gray);font-weight:400">${getTableItemCount(currentTable)}件 / ¥${getTableTotal(currentTable)}</span>
+  </div>`;
+
+  // 分类标签
+  const cats = getMenuCategories();
+  html += '<div class="cat-tabs">';
+  Object.keys(cats).forEach(cat => {
+    html += `<button class="cat-tab ${cat === currentCat ? 'active' : ''}" onclick="switchCat('${cat}')">${cats[cat]}</button>`;
+  });
+  html += '</div>';
+
+  // 菜单项
+  html += `<div class="menu-grid" style="margin-top:12px">`;
+  if (catItems.length === 0) {
+    html += '<div style="grid-column:1/-1;text-align:center;padding:20px;color:var(--gray)">此分类暂无菜品，请到"管理"中添加</div>';
+  } else {
+    catItems.forEach(item => {
+      html += `<div class="menu-item" onclick="addItem('${item.id}')">
+        <div class="item-name">${item.name}</div>
+        <div class="item-price">¥${item.price}</div>
+      </div>`;
+    });
+  }
+  html += '</div>';
+
+  // 已点清单
+  html += '<div class="section-title" style="margin-top:20px">📝 已点清单</div>';
+  if (items.length === 0) {
+    html += '<div class="empty-state"><div class="icon">☕</div><div>点击上方菜品开始点单</div></div>';
+  } else {
+    html += '<ul class="order-list">';
+    items.forEach((item, idx) => {
+      html += `<li class="order-item">
+        <div class="order-info"><div class="order-name">${item.name}</div><div class="order-meta">单价 ¥${item.price}</div></div>
+        <div class="order-qty"><button class="qty-btn" onclick="changeQty(${idx},-1)">−</button><span class="qty-val">${item.qty}</span><button class="qty-btn" onclick="changeQty(${idx},1)">+</button></div>
+        <div class="order-price">¥${item.price * item.qty}</div></li>`;
+    });
+    html += '</ul>';
+  }
+
+  html += '<div style="display:flex;gap:8px;margin-top:12px;margin-bottom:20px">';
+  html += `<button class="btn btn-outline btn-sm" onclick="switchTable()">🔄 换桌</button>`;
+  html += `<button class="btn btn-danger btn-sm" onclick="clearTable('${currentTable}')">🗑️ 清空</button>`;
+  html += '</div>';
+  return html;
+}
+
+// ============ 历史流水 ============
+function renderHistory(){
+  const history = [...appData.history].reverse();
+  let html = '<div class="inline-back" onclick="goBack()">← 返回桌位列表</div>';
+
+  // 今日统计
+  const today = getDateKey(new Date());
+  const todayRev = appData.revenue.find(r => r.date === today);
+  const todayTotal = todayRev ? todayRev.totalRevenue : 0;
+  const todayCount = todayRev ? todayRev.orderCount : 0;
+
+  html += `<div class="stat-card">
+    <div class="stat-label">📊 今日营收</div>
+    <div class="stat-big">¥${todayTotal}</div>
+    <div style="font-size:12px;color:var(--gray)">${todayCount} 单</div>`;
+
+  if (todayRev && todayRev.items.length > 0) {
+    html += '<div style="margin-top:8px">';
+    const sorted = [...todayRev.items].sort((a,b) => b.revenue - a.revenue);
+    sorted.slice(0, 5).forEach(i => {
+      html += `<div class="stat-row"><span>${i.name} ×${i.qty}</span><span>¥${i.revenue}</span></div>`;
+    });
+    if (sorted.length > 5) html += `<div style="font-size:11px;color:var(--gray);text-align:center;margin-top:4px">...等 ${sorted.length} 种商品</div>`;
+    html += '</div>';
+  }
+  html += '</div>';
+
+  if (history.length === 0) {
+    html += '<div class="empty-state"><div class="icon">📭</div><div>暂无结账记录</div></div>';
+  } else {
+    html += '<div class="section-title">📖 最近结账</div>';
+    history.forEach(h => {
+      const time = h.checkoutTime ? new Date(h.checkoutTime).toLocaleString('zh-CN') : '';
+      html += `<div class="history-card">
+        <div class="h-time">${time}</div><div class="h-table">🪑 ${h.table}</div>
+        <div class="h-items">${h.items.map(i => `${i.name}×${i.qty}`).join('、')}</div>
+        <div class="h-total">💰 ¥${h.total}</div>
+        ${h.note ? `<div style="font-size:11px;color:var(--gray);margin-top:4px">备注：${h.note}</div>` : ''}
+      </div>`;
+    });
+  }
+  return html;
+}
+
+// ============ 管理面板 ============
+function renderManage(){
+  let html = '<div style="display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap">';
+  const sections = [
+    { key: 'stats', name: '📊 营收统计' },
+    { key: 'menu', name: '📝 菜单管理' },
+    { key: 'tables', name: '🪑 桌位管理' }
+  ];
+  sections.forEach(s => {
+    html += `<button class="btn btn-sm ${manageSection === s.key ? 'btn-primary' : 'btn-outline'}" onclick="switchManageSection('${s.key}')">${s.name}</button>`;
+  });
+  html += '</div>';
+
+  if (manageSection === 'stats') html += renderRevenueStats();
+  else if (manageSection === 'menu') html += renderMenuEditor();
+  else if (manageSection === 'tables') html += renderTableManager();
+
+  return html;
+}
+
+function switchManageSection(s){ manageSection = s; render(); }
+
+// ============ 营收统计详情 ============
+function renderRevenueStats(){
+  let html = '';
+  const months = ['1月','2月','3月','4月','5月','6月','7月','8月','9月','10月','11月','12月'];
+
+  // Month picker
+  html += '<div class="month-picker">';
+  html += `<button onclick="changeStatsMonth(-1)">◀</button>`;
+  html += `<span>${statsYear}年 ${months[statsMonth]}</span>`;
+  html += `<button onclick="changeStatsMonth(1)">▶</button>`;
+  html += `<button class="btn btn-sm btn-outline" onclick="goToStatsToday()">今天</button>`;
+  html += '</div>';
+
+  const monthPrefix = `${statsYear}-${String(statsMonth+1).padStart(2,'0')}`;
+  const monthRecs = appData.revenue.filter(r => r.date.startsWith(monthPrefix));
+
+  if (monthRecs.length === 0) {
+    html += '<div class="empty-state"><div class="icon">📊</div><div>本月暂无营收记录</div></div>';
+    return html;
+  }
+
+  // Monthly totals
+  let monthTotal = 0, monthOrders = 0;
+  const itemSummary = {};
+  monthRecs.forEach(day => {
+    monthTotal += day.totalRevenue;
+    monthOrders += day.orderCount;
+    day.items.forEach(i => {
+      if (!itemSummary[i.name]) itemSummary[i.name] = { qty: 0, revenue: 0 };
+      itemSummary[i.name].qty += i.qty;
+      itemSummary[i.name].revenue += i.revenue;
+    });
+  });
+
+  html += `<div class="stat-card">
+    <div class="stat-label">📊 ${months[statsMonth]} 总营收</div>
+    <div class="stat-big">¥${monthTotal}</div>
+    <div style="font-size:12px;color:var(--gray)">${monthOrders} 单 · ${monthRecs.length} 天有营业</div>
+  </div>`;
+
+  // Item breakdown
+  html += '<div class="stat-card"><h3>📋 商品销售排行</h3>';
+  const sorted = Object.entries(itemSummary).sort((a,b) => b[1].revenue - a[1].revenue);
+  sorted.forEach(([name, data]) => {
+    html += `<div class="stat-row"><span>${name} <span style="color:var(--gray);font-size:11px">×${data.qty}</span></span><span style="font-weight:600">¥${data.revenue}</span></div>`;
+  });
+  html += '</div>';
+
+  // Daily breakdown
+  html += '<div class="stat-card"><h3>📅 每日明细</h3>';
+  monthRecs.sort((a,b) => b.date.localeCompare(a.date)).forEach(day => {
+    const d = new Date(day.date);
+    const dayName = ['日','一','二','三','四','五','六'][d.getDay()];
+    html += `<div class="stat-row">
+      <span>${day.date.slice(5)} 周${dayName}</span>
+      <span style="font-size:11px;color:var(--gray)">${day.orderCount}单</span>
+      <span style="font-weight:600">¥${day.totalRevenue}</span>
+    </div>`;
+  });
+  html += '</div>';
+
+  return html;
+}
+
+function changeStatsMonth(delta){
+  statsMonth += delta;
+  if (statsMonth < 0) { statsMonth = 11; statsYear--; }
+  if (statsMonth > 11) { statsMonth = 0; statsYear++; }
+  render();
+}
+
+function goToStatsToday(){
+  const now = new Date();
+  statsMonth = now.getMonth();
+  statsYear = now.getFullYear();
+  render();
+}
+
+// ============ 菜单编辑器 ============
+function renderMenuEditor(){
+  const cats = getMenuCategories();
+  let html = '<div class="section-title">📝 菜单管理</div>';
+
+  // Category selector + add new item button
+  html += '<div style="display:flex;gap:8px;margin-bottom:12px">';
+  html += '<button class="btn btn-primary btn-sm" onclick="showAddItemDialog()">➕ 新增菜品</button>';
+  html += '<button class="btn btn-outline btn-sm" onclick="showAddCategoryDialog()">📂 新增分类</button>';
+  html += '</div>';
+
+  const menuItems = getMenuItems();
+  Object.keys(cats).forEach(cat => {
+    const catItems = menuItems.filter(m => m.cat === cat);
+    html += `<div style="margin-bottom:12px"><strong style="font-size:14px">${cats[cat]}</strong>`;
+    if (catItems.length === 0) {
+      html += '<div style="font-size:12px;color:var(--gray);padding:8px">暂无菜品</div>';
+    }
+    catItems.forEach(item => {
+      html += `<div class="manage-item">
+        <div class="mi-info"><div class="mi-name">${item.name}</div><div class="mi-meta">¥${item.price}</div></div>
+        <div class="mi-actions">
+          <button class="btn btn-xs btn-outline" onclick="showEditItemDialog('${item.id}')">✏️</button>
+          <button class="btn btn-xs btn-danger" onclick="deleteItem('${item.id}')">✕</button>
+        </div></div>`;
+    });
+    // Delete category button (only for non-default categories or if user wants)
+    html += `<button class="btn btn-xs btn-gray" style="margin-top:4px" onclick="deleteCategory('${cat}')">删除分类</button>`;
+    html += '</div>';
+  });
+  return html;
+}
+
+function showAddItemDialog(){
+  const cats = getMenuCategories();
+  let opt = ''; Object.keys(cats).forEach(k => { opt += `<option value="${k}">${cats[k]}</option>`; });
+  let html = `<div class="modal-overlay center" id="addItemModal"><div class="modal center-modal">
+    <h2>➕ 新增菜品</h2>
+    <div class="form-group"><label>菜品名称</label><input class="form-input" id="newItemName" placeholder="如：桂花拿铁"></div>
+    <div class="form-group"><label>价格（元）</label><input class="form-input" id="newItemPrice" type="number" placeholder="如：32" min="1"></div>
+    <div class="form-group"><label>分类</label><select class="form-input" id="newItemCat">${opt}</select></div>
+    <div style="display:flex;gap:8px">
+      <button class="btn btn-outline" style="flex:1" onclick="closeModal('addItemModal')">取消</button>
+      <button class="btn btn-primary" style="flex:1" onclick="doAddItem()">确认添加</button>
+    </div></div></div>`;
+  document.body.insertAdjacentHTML('beforeend', html);
+}
+
+function doAddItem(){
+  const name = document.getElementById('newItemName').value.trim();
+  const price = parseInt(document.getElementById('newItemPrice').value);
+  const cat = document.getElementById('newItemCat').value;
+  if (!name || !price || price < 1) { showToast('请填写完整信息'); return; }
+  const id = 'u' + Date.now().toString(36);
+  appData.menuItems.push({ id, cat, name, price });
+  saveData(appData);
+  closeModal('addItemModal');
+  render(); showToast(name + ' 已添加 ✓');
+}
+
+function showEditItemDialog(itemId){
+  const item = getMenuItems().find(m => m.id === itemId);
+  if (!item) return;
+  let html = `<div class="modal-overlay center" id="editItemModal"><div class="modal center-modal">
+    <h2>✏️ 编辑菜品</h2>
+    <div class="form-group"><label>名称</label><input class="form-input" id="editItemName" value="${item.name}"></div>
+    <div class="form-group"><label>价格</label><input class="form-input" id="editItemPrice" type="number" value="${item.price}" min="1"></div>
+    <input type="hidden" id="editItemId" value="${itemId}">
+    <div style="display:flex;gap:8px">
+      <button class="btn btn-outline" style="flex:1" onclick="closeModal('editItemModal')">取消</button>
+      <button class="btn btn-primary" style="flex:1" onclick="doEditItem()">保存</button>
+    </div></div></div>`;
+  document.body.insertAdjacentHTML('beforeend', html);
+}
+
+function doEditItem(){
+  const id = document.getElementById('editItemId').value;
+  const name = document.getElementById('editItemName').value.trim();
+  const price = parseInt(document.getElementById('editItemPrice').value);
+  if (!name || !price || price < 1) { showToast('请填写完整信息'); return; }
+  const item = appData.menuItems.find(m => m.id === id);
+  if (!item) return;
+  item.name = name; item.price = price;
+  saveData(appData);
+  closeModal('editItemModal');
+  render(); showToast(name + ' 已更新 ✓');
+}
+
+function deleteItem(itemId){
+  const item = getMenuItems().find(m => m.id === itemId);
+  if (!item) return;
+  if (!confirm(`确定删除「${item.name}」？`)) return;
+  appData.menuItems = appData.menuItems.filter(m => m.id !== itemId);
+  saveData(appData);
+  render(); showToast(item.name + ' 已删除');
+}
+
+function showAddCategoryDialog(){
+  let html = `<div class="modal-overlay center" id="addCatModal"><div class="modal center-modal">
+    <h2>📂 新增分类</h2>
+    <div class="form-group"><label>分类标识（英文/数字）</label><input class="form-input" id="newCatKey" placeholder="如：新品"></div>
+    <div class="form-group"><label>分类名称</label><input class="form-input" id="newCatName" placeholder="如：新品推荐"></div>
+    <div style="display:flex;gap:8px">
+      <button class="btn btn-outline" style="flex:1" onclick="closeModal('addCatModal')">取消</button>
+      <button class="btn btn-primary" style="flex:1" onclick="doAddCategory()">确认</button>
+    </div></div></div>`;
+  document.body.insertAdjacentHTML('beforeend', html);
+}
+
+function doAddCategory(){
+  const key = document.getElementById('newCatKey').value.trim();
+  const name = document.getElementById('newCatName').value.trim();
+  if (!key || !name) { showToast('请填写完整信息'); return; }
+  if (appData.menuCategories[key]) { showToast('分类标识已存在'); return; }
+  appData.menuCategories[key] = name;
+  saveData(appData);
+  closeModal('addCatModal');
+  render(); showToast(name + ' 分类已添加 ✓');
+}
+
+function deleteCategory(cat){
+  const cats = getMenuCategories();
+  if (['主推','咖啡','茶饮','蛋糕','轻食'].includes(cat)) {
+    showToast('默认分类不可删除'); return;
+  }
+  const items = getMenuItems().filter(m => m.cat === cat);
+  if (items.length > 0 && !confirm(`分类「${cats[cat]}」下有 ${items.length} 个菜品，删除分类会同时删除这些菜品，确定？`)) return;
+  appData.menuItems = appData.menuItems.filter(m => m.cat !== cat);
+  delete appData.menuCategories[cat];
+  if (currentCat === cat) currentCat = Object.keys(appData.menuCategories)[0] || '主推';
+  saveData(appData);
+  render(); showToast(cats[cat] + ' 已删除');
+}
+
+// ============ 桌位管理 ============
+function renderTableManager(){
+  let html = '<div class="section-title">🪑 桌位管理</div>';
+  html += '<button class="btn btn-primary btn-sm" onclick="addTableDialog()" style="margin-bottom:12px">➕ 增加桌位</button>';
+
+  const tables = Object.keys(appData.tables);
+  html += '<div style="margin-bottom:8px;font-size:12px;color:var(--gray)">当前共 ' + tables.length + ' 张桌位</div>';
+
+  tables.forEach(t => {
+    const isOccupied = !!getTableOrder(t);
+    const cls = isOccupied ? 'occupied' : '';
+    html += `<div class="manage-item ${cls}">
+      <div class="mi-info"><div class="mi-name">🪑 ${t}</div><div class="mi-meta">${isOccupied ? '有人 · ¥' + getTableTotal(t) : '空闲'}</div></div>
+      <div class="mi-actions">
+        <button class="btn btn-xs btn-danger" onclick="deleteTable('${t}')" ${isOccupied ? 'disabled style="opacity:0.4"' : ''}>✕</button>
+      </div></div>`;
+  });
+
+  html += '<div style="margin-top:12px;font-size:11px;color:var(--gray)">💡 有人使用的桌位不可删除</div>';
+  return html;
+}
+
+function addTableDialog(){
+  let html = `<div class="modal-overlay center" id="addTableModal"><div class="modal center-modal">
+    <h2>🪑 增加桌位</h2>
+    <p style="font-size:13px;color:var(--gray);margin-bottom:12px">输入新桌位名称，如：桌13、户外1、外摆A</p>
+    <div class="form-group"><label>桌位名称</label><input class="form-input" id="newTableName" placeholder="如：桌13 或 户外1" autofocus></div>
+    <div style="display:flex;gap:8px">
+      <button class="btn btn-outline" style="flex:1" onclick="closeModal('addTableModal')">取消</button>
+      <button class="btn btn-primary" style="flex:1" onclick="doAddTable()">确认添加</button>
+    </div></div></div>`;
+  document.body.insertAdjacentHTML('beforeend', html);
+  setTimeout(() => document.getElementById('newTableName')?.focus(), 100);
+}
+
+function doAddTable(){
+  const name = document.getElementById('newTableName').value.trim();
+  if (!name) { showToast('请输入桌位名称'); return; }
+  if (appData.tables.hasOwnProperty(name)) { showToast('桌位已存在'); return; }
+  appData.tables[name] = null;
+  saveData(appData);
+  closeModal('addTableModal');
+  render(); showToast(name + ' 已添加 ✓');
+}
+
+function deleteTable(table){
+  if (getTableOrder(table)) { showToast('该桌位有人使用，无法删除'); return; }
+  if (!confirm(`确定删除「${table}」？`)) return;
+  delete appData.tables[table];
+  saveData(appData);
+  render(); showToast(table + ' 已删除');
+}
+
+// ============ 操作函数 ============
+function openTable(table){
+  currentTable = table; currentMainTab = 'tables';
+  if (!getTableOrder(table)) {
+    appData.orders.push({ id: Date.now().toString(36), table, time: Date.now(), status: 'open', items: [] });
+    saveData(appData);
+  }
+  currentCat = Object.keys(getMenuCategories())[0] || '主推';
+  updateHeader(); updateTabs(); render();
+}
+
+function quickOpen(){
+  const empty = Object.keys(appData.tables).find(t => !getTableOrder(t));
+  if (empty) openTable(empty);
+  else showToast('抱歉，所有桌位已满！');
+}
+
+function addItem(itemId){
+  if (!currentTable) return;
+  const menuItem = getMenuItems().find(m => m.id === itemId);
+  if (!menuItem) return;
+  const order = getTableOrder(currentTable);
+  if (!order) return;
+  const existing = order.items.find(i => i.id === itemId);
+  if (existing) { existing.qty += 1; }
+  else { order.items.push({ id: menuItem.id, name: menuItem.name, price: menuItem.price, qty: 1 }); }
+  saveData(appData); updateHeader(); render();
+}
+
+function changeQty(idx, delta){
+  if (!currentTable) return;
+  const order = getTableOrder(currentTable);
+  if (!order) return;
+  order.items[idx].qty += delta;
+  if (order.items[idx].qty <= 0) order.items.splice(idx, 1);
+  if (order.items.length === 0) appData.orders = appData.orders.filter(o => o.id !== order.id);
+  saveData(appData); updateHeader(); render();
+}
+
+function clearTable(table){
+  if (confirm(`确定清空 ${table} 的所有点单吗？此操作不可撤销。`)) {
+    appData.orders = appData.orders.filter(o => o.table !== table || o.status !== 'open');
+    currentTable = null; saveData(appData); updateHeader(); render();
+    showToast(table + ' 已清空');
+  }
+}
+
+function switchTable(){
+  if (!currentTable) return;
+  const order = getTableOrder(currentTable);
+  if (!order || order.items.length === 0) { showToast('当前桌位无订单可转移'); return; }
+  const tables = Object.keys(appData.tables);
+  let modalHTML = `<div class="modal-overlay center" id="switchModal">
+    <div class="modal center-modal"><h2>🔄 换桌 - ${currentTable}</h2>
+      <p style="font-size:13px;color:var(--gray);margin-bottom:12px">点击目标桌位确认转移</p>
+      <div class="switch-table-grid">`;
+  tables.forEach(t => {
+    const isActive = t === currentTable;
+    const isOccupied = !!getTableOrder(t) && t !== currentTable;
+    const canClick = !isActive && !isOccupied;
+    modalHTML += `<div class="switch-table-item ${isActive ? 'active' : ''}" ${isOccupied ? 'style="opacity:0.4"' : ''} onclick="${canClick ? `confirmSwitch('${t}')` : ''}">
+      <div style="font-size:20px;font-weight:800">${t.replace('桌','')}</div>
+      <div style="font-size:10px;color:var(--gray)">${isActive ? '当前' : (isOccupied ? '占用' : '空闲')}</div></div>`;
+  });
+  modalHTML += `</div><button class="btn btn-outline" style="width:100%;margin-top:12px" onclick="closeModal('switchModal')">取消</button></div></div>`;
+  document.body.insertAdjacentHTML('beforeend', modalHTML);
+}
+
+function confirmSwitch(targetTable){
+  const order = getTableOrder(currentTable);
+  if (!order) return;
+  order.table = targetTable; saveData(appData);
+  closeModal('switchModal');
+  currentTable = targetTable; updateHeader(); render();
+  showToast('已换至 ' + targetTable);
+}
+
+function checkout(){
+  if (!currentTable) return;
+  const order = getTableOrder(currentTable);
+  if (!order || order.items.length === 0) { showToast('当前桌位无订单'); return; }
+  const total = getTableTotal(currentTable);
+  let modalHTML = `<div class="modal-overlay" id="checkoutModal">
+    <div class="modal"><h2>💳 结账确认</h2>
+      <div class="receipt"><div class="r-title">☕ 问号咖啡</div>
+        <div style="text-align:center;font-size:12px;color:#999">${currentTable} · ${new Date().toLocaleString('zh-CN')}</div><hr class="r-divider">`;
+  order.items.forEach(item => {
+    modalHTML += `<div class="r-item"><span>${item.name} ×${item.qty}</span><span>¥${item.price * item.qty}</span></div>`;
+  });
+  modalHTML += `<hr class="r-divider"><div class="r-total"><span>合计</span><span>¥${total}</span></div>
+        <div class="r-qr">感谢光临 · 期待再次相遇</div></div>
+      <textarea class="note-input" id="checkoutNote" placeholder="备注（可选）..." rows="2"></textarea>
+      <div style="display:flex;gap:8px;margin-top:12px">
+        <button class="btn btn-outline" style="flex:1" onclick="closeModal('checkoutModal')">再想想</button>
+        <button class="btn btn-success" style="flex:1" onclick="doCheckout()">✅ 确认收款 ¥${total}</button>
+      </div></div></div>`;
+  document.body.insertAdjacentHTML('beforeend', modalHTML);
+}
+
+function doCheckout(){
+  const order = getTableOrder(currentTable);
+  if (!order) return;
+  const total = getTableTotal(currentTable);
+  const note = document.getElementById('checkoutNote')?.value || '';
+  appData.history.push({ id: order.id, table: order.table, items: [...order.items], total, note, openTime: order.time, checkoutTime: Date.now() });
+  // 记录营收
+  const orderRef = order; // keep reference before removal
+  recordRevenue(orderRef);
+  appData.orders = appData.orders.filter(o => o.id !== orderRef.id);
+  saveData(appData);
+  closeModal('checkoutModal');
+  const oldTable = currentTable;
+  currentTable = null; updateHeader(); render();
+  showToast(oldTable + ' 结账完成 ✓ 收款 ¥' + total);
+}
+
+function closeModal(id){ const el = document.getElementById(id); if (el) el.remove(); }
+
+function switchCat(cat){ currentCat = cat; render(); }
+
+// ============ 数据导出 ============
+function showExport(){
+  let modalHTML = `<div class="modal-overlay center" id="exportModal">
+    <div class="modal center-modal"><h2>💾 数据管理</h2>
+      <p style="font-size:13px;color:var(--gray);margin-bottom:12px">数据存储在手机本地，建议定期导出备份</p>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <button class="btn btn-primary" onclick="exportData()">📥 导出数据到文件</button>
+        <button class="btn btn-outline" onclick="document.getElementById('importFile').click()">📤 导入备份数据</button>
+        <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)">
+        <button class="btn btn-danger btn-sm" onclick="if(confirm('确定删除所有数据？此操作无法恢复！')){resetData()}">🗑️ 清空所有数据</button>
+        <button class="btn btn-gray btn-sm" style="margin-top:8px" onclick="closeModal('exportModal')">关闭</button>
+      </div>
+      <div style="margin-top:12px;padding:10px;background:#f9f6f0;border-radius:8px;font-size:11px">
+        <strong>📋 当前数据概览</strong><br>
+        菜单：${getMenuItems().length} 款 · 桌位：${Object.keys(appData.tables).length} 张<br>
+        进行中：${appData.orders.length} 桌 · 历史：${appData.history.length} 条<br>
+        营收记录：${appData.revenue.length} 天
+      </div></div></div>`;
+  document.body.insertAdjacentHTML('beforeend', modalHTML);
+}
+
+function exportData(){
+  const blob = new Blob([JSON.stringify(appData, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = '问号咖啡_备份_' + new Date().toISOString().slice(0,10) + '.json';
+  a.click(); URL.revokeObjectURL(url);
+  showToast('数据导出成功 ✓'); closeModal('exportModal');
+}
+
+function importData(event){
+  const file = event.target.files[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e){
+    try {
+      const data = JSON.parse(e.target.result);
+      if (!data.menuItems) data.menuItems = [...DEFAULT_MENU];
+      if (!data.menuCategories) data.menuCategories = {...DEFAULT_CATS};
+      if (!data.revenue) data.revenue = [];
+      if (!data.tables || Object.keys(data.tables).length === 0) initTables(data);
+      appData = data; saveData(appData);
+      currentTable = null; currentCat = Object.keys(appData.menuCategories)[0] || '主推';
+      updateHeader(); render(); closeModal('exportModal');
+      showToast('数据导入成功 ✓');
+    } catch(err) { showToast('导入失败：数据格式不正确'); }
+  };
+  reader.readAsText(file);
+}
+
+function resetData(){
+  if (!confirm('确定删除所有数据（菜单、桌位、营收、订单）？此操作无法恢复！')) return;
+  appData = { tables:{}, orders:[], history:[], revenue:[], menuItems:[...DEFAULT_MENU], menuCategories:{...DEFAULT_CATS} };
+  initTables(appData); saveData(appData);
+  currentTable = null; currentMainTab = 'tables'; currentCat = '主推';
+  updateHeader(); render(); closeModal('exportModal');
+  showToast('所有数据已重置');
+}
+
+function updateTotalBar(){
+  document.getElementById('totalBarTable').textContent = currentTable;
+  document.getElementById('totalBarItems').textContent = getTableItemCount(currentTable) + ' 件商品';
+  document.getElementById('totalBarPrice').textContent = '¥' + getTableTotal(currentTable);
+}
+
+function showToast(msg){
+  const existing = document.querySelector('.toast');
+  if (existing) existing.remove();
+  const toast = document.createElement('div');
+  toast.className = 'toast'; toast.textContent = msg;
+  document.body.appendChild(toast);
+  setTimeout(() => toast.remove(), 2000);
+}
+
+// ============ 初始化 ============
+updateHeader(); render();
+
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>

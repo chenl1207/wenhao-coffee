@@ -1,0 +1,22 @@
+{
+  "name": "问号咖啡 · 桌位管理",
+  "short_name": "问号咖啡",
+  "description": "问号咖啡店桌位管理与记账系统",
+  "start_url": "index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f5f0eb",
+  "theme_color": "#2c1810",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
